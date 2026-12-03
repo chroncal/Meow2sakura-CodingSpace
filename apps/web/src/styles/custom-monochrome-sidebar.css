@@ -1,0 +1,469 @@
+/* ==========================================================================
+   Meow2sakura CodingSpace — Monochrome Editorial Sidebar
+   Swiss / Gallery typographic contrast: pure white canvas, ink-black active
+   focus, muted gray inactive hierarchy, spring-sliding inline badges on
+   hover/active, zero muddy gray boxes or pill borders.
+   ========================================================================== */
+
+:root {
+  --mono-sb-bg: #ffffff;
+  --mono-sb-ink: #0a0a0a;
+  --mono-sb-muted: #c2c2c7;
+  --mono-sb-hover: #0a0a0a;
+  --mono-sb-thread: #9a9aa0;
+  --mono-sb-settled: #a8a8ae;
+  --mono-sb-meta: #71717a;
+  --mono-sb-hairline: rgba(10, 10, 10, 0.06);
+  --mono-sb-badge-ring: rgba(10, 10, 10, 0.1);
+}
+
+.dark {
+  --mono-sb-bg: #0a0a0a;
+  --mono-sb-ink: #fafafa;
+  --mono-sb-muted: #4b4b52;
+  --mono-sb-hover: #fafafa;
+  --mono-sb-thread: #8e8e93;
+  --mono-sb-settled: #636366;
+  --mono-sb-meta: #71717a;
+  --mono-sb-hairline: rgba(255, 255, 255, 0.08);
+  --mono-sb-badge-ring: rgba(255, 255, 255, 0.16);
+}
+
+/* 1. Pure monochrome gallery surface */
+[data-slot="sidebar"] {
+  --sidebar: var(--mono-sb-bg);
+  --sidebar-foreground: var(--mono-sb-ink);
+  --sidebar-muted-foreground: var(--mono-sb-meta);
+  --sidebar-border: var(--mono-sb-hairline);
+  --sidebar-row-hover: transparent;
+  --sidebar-row-active: transparent;
+  --sidebar-row-selected: transparent;
+  --sidebar-control-surface: transparent;
+  --sidebar-stage-fade: var(--mono-sb-bg);
+  font-family:
+    "Helvetica Neue", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-slot="sidebar-inner"] {
+  background-color: var(--mono-sb-bg) !important;
+  border-right: 1px solid var(--mono-sb-hairline);
+}
+
+/* Neutralize colored stage artwork so the monochrome sidebar stays pure white/black */
+[data-slot="sidebar"] .sidebar-stage-backdrop {
+  display: none !important;
+}
+
+[data-slot="sidebar"] a[aria-label="T3 Code home"],
+[data-slot="sidebar"] a[aria-label="T3 Code home"] span {
+  color: var(--mono-sb-ink) !important;
+}
+
+[data-slot="sidebar"] button[aria-label="Toggle main sidebar"] {
+  color: var(--mono-sb-ink) !important;
+}
+
+/* 2. Minimal borderless search row */
+[data-slot="sidebar"] [data-slot="sidebar-header"] {
+  padding-inline: 10px;
+}
+
+[data-slot="sidebar"] input[type="search"] {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--mono-sb-ink);
+}
+
+[data-slot="sidebar"] input[type="search"]::placeholder {
+  color: var(--mono-sb-muted);
+  font-weight: 500;
+}
+
+/* 3. Project Folder Headers — Big Grotesk Gray → Pure Black + Spring-Sliding Badge */
+[data-testid="sidebar-project-folder"] {
+  margin-top: 6px !important;
+}
+
+[data-testid="sidebar-project-folder"]:first-child {
+  margin-top: 2px !important;
+}
+
+[data-testid="sidebar-project-folder"] > button[data-sidebar-row^="folder:"] {
+  height: auto !important;
+  min-height: 38px;
+  padding: 5px 10px !important;
+  gap: 0 !important;
+  border-radius: 6px;
+  background-color: transparent !important;
+  transition: color 180ms ease;
+}
+
+[data-testid="sidebar-project-folder"] > button[data-sidebar-row^="folder:"]:hover {
+  background-color: transparent !important;
+}
+
+/* Sliding inline rounded-square project icon (hidden when collapsed, springs in on hover/expand) */
+[data-testid="sidebar-project-folder"] [data-custom-folder-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  height: 24px;
+  margin-right: 0;
+  opacity: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  transform: translateX(-6px) scale(0.72);
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-right 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+[data-testid="sidebar-project-folder"] > button[aria-expanded="true"] [data-custom-folder-icon],
+[data-testid="sidebar-project-folder"]:hover [data-custom-folder-icon] {
+  width: 24px;
+  margin-right: 10px;
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  box-shadow: inset 0 0 0 1px var(--mono-sb-badge-ring);
+}
+
+/* Subtle tactile scale feedback even when hovering an already-expanded folder */
+[data-testid="sidebar-project-folder"]:hover
+  > button[aria-expanded="true"]
+  [data-custom-folder-icon] {
+  transform: translateX(0) scale(1.07);
+}
+
+[data-testid="sidebar-project-folder"] [data-custom-folder-icon] > * {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 5px;
+}
+
+/* Huge tight-tracked Grotesk project title */
+[data-testid="sidebar-project-folder"] [data-custom-folder-title] {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.04em !important;
+  line-height: 1.18 !important;
+  color: var(--mono-sb-muted) !important;
+  transition:
+    color 180ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-testid="sidebar-project-folder"]:hover [data-custom-folder-title] {
+  color: var(--mono-sb-hover) !important;
+}
+
+[data-testid="sidebar-project-folder"] > button[aria-expanded="true"] [data-custom-folder-title] {
+  color: var(--mono-sb-ink) !important;
+}
+
+[data-testid="sidebar-project-folder"]:hover
+  > button[aria-expanded="true"]
+  [data-custom-folder-title] {
+  transform: translateX(2px);
+}
+
+/* Quiet trailing count & chevron */
+[data-testid="sidebar-project-folder"] > button[data-sidebar-row^="folder:"] > svg:last-child {
+  margin-left: 6px;
+  color: var(--mono-sb-muted);
+  transition:
+    transform 200ms ease,
+    color 160ms ease;
+}
+
+[data-testid="sidebar-project-folder"]:hover > button[data-sidebar-row^="folder:"] > svg:last-child,
+[data-testid="sidebar-project-folder"] > button[aria-expanded="true"] > svg:last-child {
+  color: var(--mono-sb-ink);
+}
+
+/* 4. Thread Rows — Zero Muddy Gray Box, Spring-In Black Marker + Smooth Glide on Hover */
+[data-testid="sidebar-row-folder"],
+[data-testid="sidebar-row-slim"],
+[data-testid="sidebar-row-card"] {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  border-radius: 6px;
+  position: relative;
+  transition: color 160ms ease;
+}
+
+[data-testid="sidebar-row-folder"]:hover,
+[data-testid="sidebar-row-slim"]:hover,
+[data-testid="sidebar-row-card"]:hover {
+  background-color: transparent !important;
+}
+
+/* Folder child thread indentation & clean rhythm */
+[data-testid="sidebar-row-folder"] {
+  padding-inline-start: 28px !important;
+  padding-inline-end: 10px !important;
+  padding-block: 5px !important;
+}
+
+[data-testid="sidebar-row-folder"] .truncate,
+[data-testid="sidebar-row-slim"] .truncate,
+[data-testid="sidebar-row-card"] .truncate {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  transition:
+    color 160ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Inactive thread rows stay calm gallery gray */
+[data-testid="sidebar-row-folder"]:not([aria-current="page"])
+  > div:first-child
+  > span:first-of-type {
+  color: var(--mono-sb-thread);
+  font-weight: 500;
+}
+
+/* Spring-in pure black rounded square indicator on BOTH hover and active */
+[data-testid="sidebar-row-folder"]::before,
+[data-testid="sidebar-row-slim"]::before,
+[data-testid="sidebar-row-card"]::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background-color: var(--mono-sb-ink);
+  opacity: 0;
+  transform: translateX(-6px) scale(0.45);
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+[data-testid="sidebar-row-slim"]::before {
+  top: 50%;
+  transform: translate(-6px, -50%) scale(0.45);
+}
+
+[data-testid="sidebar-row-folder"]:hover::before,
+[data-testid="sidebar-row-folder"][aria-current="page"]::before,
+[data-testid="sidebar-row-card"]:hover::before,
+[data-testid="sidebar-row-card"][aria-current="page"]::before {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+[data-testid="sidebar-row-slim"]:hover::before,
+[data-testid="sidebar-row-slim"][aria-current="page"]::before {
+  opacity: 1;
+  transform: translate(0, -50%) scale(1);
+}
+
+/* Subtle horizontal glide + ink-black snap on hover */
+[data-testid="sidebar-row-folder"]:hover > div:first-child > span:first-of-type,
+[data-testid="sidebar-row-slim"]:hover .truncate,
+[data-testid="sidebar-row-card"]:hover .truncate {
+  color: var(--mono-sb-ink) !important;
+  transform: translateX(4px);
+}
+
+[data-testid="sidebar-row-folder"][aria-current="page"] > div:first-child > span:first-of-type,
+[data-testid="sidebar-row-slim"][aria-current="page"] .truncate,
+[data-testid="sidebar-row-card"][aria-current="page"] .truncate {
+  color: var(--mono-sb-ink) !important;
+  font-weight: 700 !important;
+}
+
+/* 5. Settled / Working / Snoozed section shelf */
+[data-testid="sidebar-settled-header"],
+[data-testid="sidebar-working-header"],
+[data-testid="sidebar-snoozed-header"] {
+  margin-top: 18px !important;
+  padding-top: 10px;
+  border-top: 1px solid var(--mono-sb-hairline);
+}
+
+[data-testid="sidebar-settled-shelf-toggle"],
+[data-testid="sidebar-working-shelf-toggle"],
+[data-testid="sidebar-snoozed-shelf-toggle"] {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  color: var(--mono-sb-meta) !important;
+  transition: color 160ms ease;
+}
+
+[data-testid="sidebar-settled-shelf-toggle"]:hover,
+[data-testid="sidebar-working-shelf-toggle"]:hover,
+[data-testid="sidebar-snoozed-shelf-toggle"]:hover {
+  color: var(--mono-sb-ink) !important;
+}
+
+[data-testid="sidebar-row-slim"] {
+  padding-inline-start: 26px !important;
+  padding-inline-end: 10px !important;
+  height: 32px !important;
+}
+
+[data-testid="sidebar-row-slim"]:not([aria-current="page"]) .truncate {
+  color: var(--mono-sb-settled);
+  font-weight: 500;
+}
+
+/* 6. Running Session Effects — Codex Black Square Badge + Liquid Ink Sweep + Radar Pulse */
+@keyframes mono-sb-badge-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(10, 10, 10, 0.24);
+  }
+  70% {
+    box-shadow: 0 0 0 5px rgba(10, 10, 10, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(10, 10, 10, 0);
+  }
+}
+
+@keyframes mono-sb-badge-pulse-dark {
+  0% {
+    box-shadow: 0 0 0 0 rgba(250, 250, 250, 0.28);
+  }
+  70% {
+    box-shadow: 0 0 0 5px rgba(250, 250, 250, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(250, 250, 250, 0);
+  }
+}
+
+@keyframes mono-sb-ink-sweep {
+  0% {
+    background-position: 160% 0;
+  }
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+@keyframes mono-sb-folder-breathe {
+  0%,
+  100% {
+    color: var(--mono-sb-muted);
+  }
+  50% {
+    color: var(--mono-sb-ink);
+  }
+}
+
+.mono-sb-working-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background-color: transparent;
+  color: var(--mono-sb-ink);
+  flex-shrink: 0;
+  --visible-animation-state: running;
+}
+
+.mono-sb-working-badge .codex-sprite-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Position transparent Codex icon neatly in the left gutter on folder rows and hide the static dot */
+[data-testid="sidebar-row-folder"][data-thread-status="working"],
+[data-testid="sidebar-row-folder"][data-thread-status="preparing"] {
+  padding-inline-start: 10px !important;
+}
+
+[data-testid="sidebar-row-folder"][data-thread-status="working"] > div:nth-child(2),
+[data-testid="sidebar-row-folder"][data-thread-status="preparing"] > div:nth-child(2) {
+  padding-inline-start: 28px;
+}
+
+[data-testid="sidebar-row-folder"][data-thread-status="working"]::before,
+[data-testid="sidebar-row-folder"][data-thread-status="preparing"]::before,
+[data-testid="sidebar-row-slim"][data-thread-status="working"]::before,
+[data-testid="sidebar-row-slim"][data-thread-status="preparing"]::before,
+[data-testid="sidebar-row-card"][data-thread-status="working"]::before,
+[data-testid="sidebar-row-card"][data-thread-status="preparing"]::before {
+  display: none !important;
+}
+
+/* Monochrome liquid-silver ink sweep across the running session title */
+[data-thread-status="working"] .truncate,
+[data-thread-status="preparing"] .truncate {
+  font-weight: 700 !important;
+  color: transparent !important;
+  background-image: linear-gradient(
+    105deg,
+    var(--mono-sb-ink) 32%,
+    #9ca3af 50%,
+    var(--mono-sb-ink) 68%
+  );
+  background-size: 240% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: mono-sb-ink-sweep 2.4s linear infinite;
+}
+
+.dark [data-thread-status="working"] .truncate,
+.dark [data-thread-status="preparing"] .truncate {
+  background-image: linear-gradient(105deg, #fafafa 32%, #52525b 50%, #fafafa 68%);
+}
+
+/* Collapsed project folder with an active running session inside */
+[data-testid="sidebar-project-folder"][data-folder-dot="working"]
+  > button[aria-expanded="false"]
+  [data-custom-folder-title] {
+  animation: mono-sb-folder-breathe 2.6s ease-in-out infinite;
+}
+
+[data-testid="sidebar-project-folder"][data-folder-dot="working"] .rounded-full {
+  background-color: var(--mono-sb-ink) !important;
+  animation: mono-sb-badge-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.dark [data-testid="sidebar-project-folder"][data-folder-dot="working"] .rounded-full {
+  animation-name: mono-sb-badge-pulse-dark;
+}
+
+/* 7. Clean footer bar */
+[data-slot="sidebar-footer"] {
+  border-top: 1px solid var(--mono-sb-hairline);
+  background-color: var(--mono-sb-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mono-sb-working-badge,
+  [data-thread-status="working"] .truncate,
+  [data-thread-status="preparing"] .truncate,
+  [data-testid="sidebar-project-folder"][data-folder-dot="working"] [data-custom-folder-title],
+  [data-testid="sidebar-project-folder"][data-folder-dot="working"] .rounded-full,
+  [data-testid="sidebar-project-folder"] [data-custom-folder-icon],
+  [data-testid="sidebar-project-folder"] [data-custom-folder-title],
+  [data-testid="sidebar-row-folder"]::before,
+  [data-testid="sidebar-row-slim"]::before,
+  [data-testid="sidebar-row-card"]::before,
+  [data-testid="sidebar-row-folder"] .truncate,
+  [data-testid="sidebar-row-slim"] .truncate {
+    transition: none;
+    animation: none;
+  }
+
+  [data-thread-status="working"] .truncate,
+  [data-thread-status="preparing"] .truncate {
+    color: var(--mono-sb-ink) !important;
+    background-image: none;
+  }
+}
