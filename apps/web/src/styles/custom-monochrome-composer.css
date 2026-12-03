@@ -137,7 +137,7 @@
   background-color: transparent !important;
 }
 
-/* Active conversation bottom dock: crisp rounded rectangle drawn by SVG overlay */
+/* Active conversation bottom dock: crisp rounded rectangle expanded from the ink line */
 [data-chat-composer-main-surface="true"] {
   position: relative;
   border-radius: 16px !important;
@@ -145,9 +145,12 @@
   background-color: var(--mono-cmp-bg) !important;
   border: none !important;
   padding: 12px 16px 10px !important;
+  transition:
+    padding 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 280ms ease;
 }
 
-/* SVG stroke overlay that wraps the horizontal line into a 16px rounded rectangle on send */
+/* Elastic border frame that physically expands from the 2px horizontal ink line into a 16px rounded rectangle */
 .mono-composer-border-overlay {
   pointer-events: none;
   position: absolute;
@@ -156,24 +159,21 @@
   overflow: visible;
 }
 
-.mono-composer-border-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+.mono-composer-border-frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: 1.5px solid var(--mono-cmp-dock-border);
+  border-radius: 16px;
+  transition: border-color 220ms ease;
 }
 
-.mono-composer-border-path {
-  stroke: var(--mono-cmp-dock-border);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: stroke 220ms ease;
-}
-
-[data-chat-composer-main-surface="true"]:focus-within .mono-composer-border-path,
-.mono-composer-border-overlay[data-wrapping="true"] .mono-composer-border-path {
-  stroke: var(--mono-cmp-ink);
+[data-chat-composer-main-surface="true"]:focus-within .mono-composer-border-frame,
+.mono-composer-border-frame[data-morphing="true"] {
+  border-color: var(--mono-cmp-ink);
 }
 
 /* No middle line in docked conversation mode */
