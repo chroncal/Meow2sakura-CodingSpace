@@ -3702,7 +3702,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                                   ? "Enable a provider in Settings to send a message"
                                   : canShowHeroMorph
                                     ? ""
-                                    : (offeredPromptSuggestion ?? DEFAULT_COMPOSER_PLACEHOLDER)
+                                    : routeKind === "draft" &&
+                                        activeThreadRuns.length === 0 &&
+                                        phase !== "running" &&
+                                        phase !== "connecting"
+                                      ? (offeredPromptSuggestion ?? DEFAULT_COMPOSER_PLACEHOLDER)
+                                      : (offeredPromptSuggestion ?? "")
                         }
                         placeholderSuffix={
                           offeredPromptSuggestion !== null ? (

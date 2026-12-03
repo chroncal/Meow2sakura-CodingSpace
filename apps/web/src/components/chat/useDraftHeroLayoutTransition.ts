@@ -43,16 +43,31 @@ export function useDraftHeroLayoutTransition(
       const translateX = previousComposerRect.left - nextComposerRect.left;
       const translateY = previousComposerRect.top - nextComposerRect.top;
       if (Math.abs(translateX) >= 0.5 || Math.abs(translateY) >= 0.5) {
-        const animation = transitionGroup.animate(
-          [
-            { transform: `translate3d(${translateX}px, ${translateY}px, 0)` },
-            { transform: "translate3d(0, 0, 0)" },
-          ],
-          {
-            duration: animationDurationMs,
-            easing: DRAFT_HERO_TRANSITION_EASING,
-          },
-        );
+        const isDockingFromHero = previousStateRef.current && !isDraftHeroState && translateY < -20;
+        const keyframes: Keyframe[] = isDockingFromHero
+          ? [
+              { transform: `translate3d(${translateX}px, ${translateY}px, 0)`, offset: 0 },
+              {
+                transform: `translate3d(${translateX}px, ${translateY + 12}px, 0)`,
+                offset: 0.18,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              },
+              {
+                transform: "translate3d(0, 0, 0)",
+                offset: 1,
+                easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+              },
+            ]
+          : [
+              { transform: `translate3d(${translateX}px, ${translateY}px, 0)` },
+              { transform: "translate3d(0, 0, 0)" },
+            ];
+        const animation = transitionGroup.animate(keyframes, {
+          duration: isDockingFromHero ? Math.max(animationDurationMs, 460) : animationDurationMs,
+          easing: isDockingFromHero
+            ? "cubic-bezier(0.16, 1, 0.3, 1)"
+            : DRAFT_HERO_TRANSITION_EASING,
+        });
         animation.id = DRAFT_HERO_TRANSITION_ANIMATION_ID;
         animationRef.current = animation;
         void animation.finished
