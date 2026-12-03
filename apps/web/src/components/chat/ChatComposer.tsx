@@ -213,6 +213,7 @@ import {
   ComposerRestingImagePreviews,
 } from "./ComposerAttachmentStrip";
 import { CollapsedComposerStopAction, ComposerPrimaryActions } from "./ComposerPrimaryActions";
+import { MonochromeComposerBorderOverlay } from "./MonochromeComposerBorderOverlay";
 import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { resolveComposerMenuActiveItemId } from "./composerMenuHighlight";
@@ -3437,6 +3438,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           data-inline-resting-controls="true"
           className={composerProviderState.composerFrameClassName}
         >
+          <MonochromeComposerBorderOverlay
+            active={
+              !(
+                routeKind === "draft" &&
+                activeThreadRuns.length === 0 &&
+                phase !== "running" &&
+                phase !== "connecting" &&
+                !isSendBusy
+              )
+            }
+          />
           <div
             ref={composerSurfaceRef}
             data-chat-composer-surface="true"

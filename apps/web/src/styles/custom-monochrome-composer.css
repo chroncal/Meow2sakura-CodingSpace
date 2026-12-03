@@ -20,6 +20,7 @@
   --mono-cmp-sep: #d4d4d8;
   --mono-cmp-divider: #f0f0f2;
   --mono-cmp-hairline: #e4e4e7;
+  --mono-cmp-dock-border: #d4d4d8;
   --mono-cmp-send-ring: rgba(10, 10, 10, 0.08);
 }
 
@@ -32,6 +33,7 @@
   --mono-cmp-sep: rgba(255, 255, 255, 0.2);
   --mono-cmp-divider: rgba(255, 255, 255, 0.09);
   --mono-cmp-hairline: rgba(255, 255, 255, 0.14);
+  --mono-cmp-dock-border: rgba(255, 255, 255, 0.2);
   --mono-cmp-send-ring: rgba(255, 255, 255, 0.14);
 }
 
@@ -124,46 +126,54 @@
 [data-slot="composer-shell"]::before,
 [data-slot="composer-host"]::before,
 [data-slot="composer-host"]::after,
+[data-chat-composer-main-surface="true"]::before,
 [data-chat-composer-main-surface="true"]::after {
   display: none !important;
 }
 
 [data-slot="composer-host"] {
-  border-radius: 0 !important;
+  border-radius: 16px !important;
   box-shadow: none !important;
-  background-color: var(--background, var(--mono-cmp-bg)) !important;
+  background-color: transparent !important;
 }
 
-/* Active conversation bottom dock: ONE top line only (expands to 2px black rail on focus) */
+/* Active conversation bottom dock: crisp rounded rectangle drawn by SVG overlay */
 [data-chat-composer-main-surface="true"] {
   position: relative;
-  border-radius: 0 !important;
+  border-radius: 16px !important;
   box-shadow: none !important;
-  background-color: var(--background, var(--mono-cmp-bg)) !important;
-  border-top: 1px solid var(--mono-cmp-hairline) !important;
-  border-bottom: none !important;
-  padding: 8px 0 4px !important;
+  background-color: var(--mono-cmp-bg) !important;
+  border: none !important;
+  padding: 12px 16px 10px !important;
 }
 
-[data-chat-composer-main-surface="true"]::before {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  top: -1px !important;
-  left: 0 !important;
-  right: 0 !important;
-  height: 2px !important;
-  border-radius: 1px !important;
-  background: var(--mono-cmp-ink) !important;
-  opacity: 1 !important;
-  transform: scaleX(0);
-  transform-origin: center center;
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+/* SVG stroke overlay that wraps the horizontal line into a 16px rounded rectangle on send */
+.mono-composer-border-overlay {
   pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: visible;
 }
 
-[data-chat-composer-main-surface="true"]:focus-within::before {
-  transform: scaleX(1);
+.mono-composer-border-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mono-composer-border-path {
+  stroke: var(--mono-cmp-dock-border);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 220ms ease;
+}
+
+[data-chat-composer-main-surface="true"]:focus-within .mono-composer-border-path,
+.mono-composer-border-overlay[data-wrapping="true"] .mono-composer-border-path {
+  stroke: var(--mono-cmp-ink);
 }
 
 /* No middle line in docked conversation mode */
@@ -172,34 +182,32 @@
   border-top: none !important;
 }
 
-/* Draft Hero screen: seamless borderless top, single divider line above footer */
+/* Draft Hero screen: seamless borderless canvas, single horizontal line above footer */
 [data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
   [data-slot="composer-host"],
 [data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
   [data-chat-composer-main-surface="true"] {
+  border-radius: 0 !important;
   border-top: none !important;
   border-bottom: none !important;
   background-color: transparent !important;
   padding: 0 !important;
 }
 
-[data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
-  [data-chat-composer-main-surface="true"]::before {
-  display: none !important;
-}
-
-/* Flush edges with the anchor row and context strip */
+/* Flush edges inside the composer surface */
 [data-chat-composer-main-surface="true"] .px-4,
 [data-chat-composer-main-surface="true"] .px-2 {
   padding-inline: 0 !important;
 }
 
+[data-chat-composer-main-surface="true"] [data-chat-composer-body="true"] {
+  padding-top: 2px !important;
+  padding-bottom: 6px !important;
+}
+
 [data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
   [data-chat-composer-main-surface="true"]
-  .pt-3\.5,
-[data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
-  [data-chat-composer-main-surface="true"]
-  .sm\:pt-4 {
+  [data-chat-composer-body="true"] {
   padding-top: 4px !important;
   padding-bottom: 0 !important;
 }
