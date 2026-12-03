@@ -1,0 +1,311 @@
+/* ==========================================================================
+   Meow2sakura CodingSpace — Monochrome Editorial Composer (Scheme C)
+   Zero-Box Direct Writing Canvas:
+   - Compact monochrome project anchor ([SE] server / or start without a project)
+   - Pure borderless white writing area
+   - Idle draft hero displays giant bold gallery-gray "What should we build?"
+   - Clicking / engaging smoothly morphs to standard small T3 Code composer
+     ("Ask anything. @ files, $ skills, / commands") with zero layout shift
+   - Subtle bottom hairline + pure-black monochrome send button + flush context strip
+   ========================================================================== */
+
+:root {
+  --mono-cmp-bg: #ffffff;
+  --mono-cmp-ink: #0a0a0a;
+  --mono-cmp-muted: #71717a;
+  --mono-cmp-subtle: #a1a1aa;
+  --mono-cmp-hero-placeholder: #c8c8cd;
+  --mono-cmp-sep: #d4d4d8;
+  --mono-cmp-divider: #f0f0f2;
+  --mono-cmp-hairline: #e4e4e7;
+}
+
+.dark {
+  --mono-cmp-bg: #0a0a0a;
+  --mono-cmp-ink: #fafafa;
+  --mono-cmp-muted: #a1a1aa;
+  --mono-cmp-subtle: #71717a;
+  --mono-cmp-hero-placeholder: #3f3f46;
+  --mono-cmp-sep: rgba(255, 255, 255, 0.2);
+  --mono-cmp-divider: rgba(255, 255, 255, 0.09);
+  --mono-cmp-hairline: rgba(255, 255, 255, 0.14);
+}
+
+/* 1. Compact Monochrome Context Anchor ([SE] server / or start without a project) */
+[data-custom-draft-hero="monochrome"] {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 2px;
+  font-family:
+    "Helvetica Neue", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-custom-draft-hero="monochrome"] .mono-hero-anchor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+[data-custom-draft-hero="monochrome"] [data-draft-project-trigger],
+[data-custom-draft-hero="monochrome"] .mono-hero-anchor-action {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.25 !important;
+  color: var(--mono-cmp-ink) !important;
+  cursor: pointer;
+}
+
+[data-custom-draft-hero="monochrome"] .mono-hero-proj-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  background-color: var(--mono-cmp-ink);
+  color: var(--mono-cmp-bg);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-custom-draft-hero="monochrome"] [data-draft-project-trigger]:hover .mono-hero-proj-badge {
+  transform: scale(1.08);
+}
+
+[data-custom-draft-hero="monochrome"] .mono-hero-anchor-sep {
+  color: var(--mono-cmp-sep);
+  font-size: 13px;
+  font-weight: 400;
+  user-select: none;
+}
+
+[data-custom-draft-hero="monochrome"] .mono-hero-anchor-secondary button {
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+  color: var(--mono-cmp-muted) !important;
+  text-decoration: none !important;
+  transition: color 140ms ease;
+}
+
+[data-custom-draft-hero="monochrome"] .mono-hero-anchor-secondary button:hover {
+  color: var(--mono-cmp-ink) !important;
+}
+
+/* 2. Zero-Box Direct Writing Surface */
+[data-slot="composer-shell"] {
+  font-family:
+    "Helvetica Neue", -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-slot="composer-shell"]::before,
+[data-slot="composer-host"]::before,
+[data-slot="composer-host"]::after,
+[data-chat-composer-main-surface="true"]::before,
+[data-chat-composer-main-surface="true"]::after {
+  display: none !important;
+}
+
+[data-slot="composer-host"] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: var(--background, var(--mono-cmp-bg)) !important;
+}
+
+/* Active conversation bottom dock keeps a quiet top hairline for scroll separation */
+[data-chat-composer-main-surface="true"] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: var(--background, var(--mono-cmp-bg)) !important;
+  border-top: 1px solid var(--mono-cmp-hairline) !important;
+  border-bottom: none !important;
+  padding: 6px 0 4px !important;
+}
+
+/* Draft Hero screen: completely borderless seamless canvas (Scheme C) */
+[data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
+  [data-slot="composer-host"],
+[data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
+  [data-chat-composer-main-surface="true"] {
+  border-top: none !important;
+  border-bottom: none !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+}
+
+/* Flush edges with the anchor row and context strip */
+[data-chat-composer-main-surface="true"] .px-4,
+[data-chat-composer-main-surface="true"] .px-2 {
+  padding-inline: 0 !important;
+}
+
+[data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
+  [data-chat-composer-main-surface="true"]
+  .pt-3\.5,
+[data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
+  [data-chat-composer-main-surface="true"]
+  .sm\:pt-4 {
+  padding-top: 4px !important;
+  padding-bottom: 0 !important;
+}
+
+/* 3. Smooth Continuous Shrink Morph (Zero Layout Shift) */
+[data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
+  [data-composer-hero-idle] {
+  min-height: 46px;
+}
+
+[data-chat-composer-main-surface="true"] [role="textbox"] {
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+  letter-spacing: -0.01em;
+  color: var(--mono-cmp-ink) !important;
+  caret-color: var(--mono-cmp-ink) !important;
+}
+
+[data-composer-hero-idle="true"] [role="textbox"] {
+  min-height: 46px !important;
+  caret-color: transparent !important;
+  cursor: text;
+}
+
+.mono-hero-morph-stage {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  user-select: none;
+}
+
+.mono-hero-morph-big,
+.mono-hero-morph-small {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  transform-origin: left top;
+  will-change: transform, opacity;
+}
+
+.mono-hero-morph-big {
+  font-size: clamp(1.65rem, 2.75vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.24;
+  color: var(--mono-cmp-hero-placeholder);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out 25ms;
+}
+
+.mono-hero-morph-small {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.55;
+  color: var(--mono-cmp-subtle);
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(1.24);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms ease-out;
+}
+
+.mono-hero-morph-stage[data-hero-state="engaged"] .mono-hero-morph-big {
+  opacity: 0;
+  transform: translate3d(0, 1px, 0) scale(0.54);
+  transition:
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 170ms ease-out;
+}
+
+.mono-hero-morph-stage[data-hero-state="engaged"] .mono-hero-morph-small {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 210ms ease-out 45ms;
+}
+
+/* 4. Subtle Footer Divider + Monochrome Controls + Pure-Black Send Pill */
+[data-chat-composer-stack="true"]:has([data-custom-draft-hero="monochrome"])
+  [data-chat-composer-footer="true"] {
+  border-top: 1px solid var(--mono-cmp-divider) !important;
+  margin-top: 14px;
+  padding-top: 12px !important;
+  padding-bottom: 4px !important;
+}
+
+[data-custom-send-button="true"] {
+  border-radius: 999px !important;
+  background-color: var(--mono-cmp-ink) !important;
+  background-image: none !important;
+  color: var(--mono-cmp-bg) !important;
+  box-shadow: none !important;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease,
+    background-color 150ms ease !important;
+}
+
+[data-custom-send-button="true"] > span.-z-10,
+[data-custom-send-button="true"] [data-stage-art] {
+  display: none !important;
+}
+
+[data-custom-send-button="true"]:not(:disabled) {
+  opacity: 1 !important;
+}
+
+[data-custom-send-button="true"]:not(:disabled):hover {
+  transform: translateY(-1px);
+  opacity: 0.88 !important;
+}
+
+[data-custom-send-button="true"]:disabled {
+  background-color: var(--mono-cmp-ink) !important;
+  color: var(--mono-cmp-bg) !important;
+  opacity: 0.22 !important;
+}
+
+/* 5. Flush Monochrome Bottom Context Strip */
+[data-slot="composer-context-strip"] {
+  padding-inline: 0 !important;
+  padding-top: 10px !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  color: var(--mono-cmp-muted) !important;
+}
+
+[data-slot="composer-context-strip"] button {
+  color: var(--mono-cmp-muted) !important;
+  border-radius: 6px !important;
+  transition: color 140ms ease !important;
+}
+
+[data-slot="composer-context-strip"] button:hover {
+  color: var(--mono-cmp-ink) !important;
+  background-color: transparent !important;
+}

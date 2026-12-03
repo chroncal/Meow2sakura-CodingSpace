@@ -422,6 +422,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         isEnvironmentUnavailable ||
         (!hasSendableContent && !showResume)
       }
+      data-custom-send-button="true"
       aria-label={submitStatus ?? submitLabel}
     >
       {stageBackdropVariant ? (

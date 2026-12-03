@@ -44,8 +44,8 @@ import {
 } from "../ui/combobox";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { InlineButton } from "../ui/button";
-import { DraftProjectName } from "./DraftProjectName";
 import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
+import { DraftProjectName } from "./DraftProjectName";
 import { TriageDraftHero } from "./TriageDraftHero";
 
 const ADD_PROJECT_VALUE = "add-project";
@@ -59,12 +59,14 @@ interface DraftHeroHeadlineProps {
   readonly draftId: DraftId | null;
   readonly activeProjectRef: ScopedProjectRef | null;
   readonly activeProjectTitle: string | null;
+  readonly legacyHeading?: boolean;
 }
 
 export function DraftHeroHeadline({
   draftId,
   activeProjectRef,
   activeProjectTitle,
+  legacyHeading = false,
 }: DraftHeroHeadlineProps) {
   const projects = useProjects();
   const { environments } = useEnvironments();
@@ -200,6 +202,16 @@ export function DraftHeroHeadline({
     return true;
   };
 
+  const projectBadgeText = (() => {
+    const raw = (activeProjectTitle ?? "").trim();
+    if (!raw || isScratchDraft) return "";
+    const words = raw.split(/[\s\-_/]+/).filter(Boolean);
+    if (words.length >= 2) {
+      return `${words[0]?.[0] ?? ""}${words[1]?.[0] ?? ""}`.toUpperCase();
+    }
+    return raw.slice(0, 2).toUpperCase();
+  })();
+
   const projectSelector = shouldShowProjectMenu ? (
     <Combobox
       items={pickerItems}
@@ -240,6 +252,11 @@ export function DraftHeroHeadline({
             />
           }
         >
+          {!isScratchDraft && activeProjectTitle ? (
+            <span aria-hidden="true" className="mono-hero-proj-badge">
+              {projectBadgeText}
+            </span>
+          ) : null}
           <DraftProjectName
             value={isScratchDraft ? "No project" : (activeProjectTitle ?? "Choose a project")}
             singleLine
@@ -351,28 +368,41 @@ export function DraftHeroHeadline({
     );
   }
 
+  if (legacyHeading && hasResolvedProject && !isScratchDraft) {
+    return (
+      <DraftHeroProjectHeading projectName={activeProjectTitle}>
+        {projectSelector}
+      </DraftHeroProjectHeading>
+    );
+  }
+
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
-      {hasResolvedProject && !isScratchDraft ? (
-        <DraftHeroProjectHeading projectName={activeProjectTitle ?? "Choose a project"}>
-          {projectSelector}
-        </DraftHeroProjectHeading>
-      ) : (
-        <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
-          {isScratchDraft ? (
-            <>What should we work on?</>
-          ) : canChooseProject ? (
-            <>{projectSelector} to start</>
-          ) : (
-            <>Add a project to start</>
-          )}
-        </h1>
-      )}
-      {scratchWorkspaceRoot === null ? null : (
-        <p className="mt-2 flex h-6 w-full items-center justify-center text-sm">
-          {isScratchDraft ? projectSelector : orStartWithoutProject}
-        </p>
-      )}
+    <div data-custom-draft-hero="monochrome" data-custom-draft-hero-variant="scheme-c">
+      <div className="mono-hero-anchor">
+        {hasResolvedProject && !isScratchDraft ? (
+          projectSelector
+        ) : isScratchDraft ? (
+          projectSelector
+        ) : canChooseProject ? (
+          projectSelector
+        ) : (
+          <button
+            type="button"
+            onClick={openAddProject}
+            className="mono-hero-anchor-action pointer-events-auto"
+          >
+            Add a project
+          </button>
+        )}
+        {orStartWithoutProject ? (
+          <>
+            <span aria-hidden="true" className="mono-hero-anchor-sep">
+              /
+            </span>
+            <span className="mono-hero-anchor-secondary">{orStartWithoutProject}</span>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }
