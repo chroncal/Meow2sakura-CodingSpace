@@ -348,7 +348,7 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
   const { isCompacting, isPreparingWorktree, backgroundWorktreeSetup } =
     use(TimelineRowActivityCtx);
   const compacting = row.compacting === true || isCompacting;
-  const shimmer = isPreparingWorktree || compacting;
+  const shimmer = true;
   const label = isPreparingWorktree ? (
     "Setting up worktree…"
   ) : compacting ? (
@@ -427,6 +427,56 @@ function CompactingLabel({ createdAt }: { createdAt: string | null }) {
   );
 }
 
+function StepRollSlot({
+  stepKey,
+  stepText,
+  animated,
+  children,
+}: {
+  stepKey: string;
+  stepText: string;
+  animated: boolean;
+  children: ReactNode;
+}) {
+  const [slot, setSlot] = useState<{
+    currentKey: string;
+    currentText: string;
+    exitingText: string | null;
+    generation: number;
+  }>(() => ({
+    currentKey: stepKey,
+    currentText: stepText,
+    exitingText: null,
+    generation: 0,
+  }));
+  if (slot.currentKey !== stepKey) {
+    setSlot({
+      currentKey: stepKey,
+      currentText: stepText,
+      exitingText: animated && slot.currentText ? slot.currentText : null,
+      generation: slot.generation + 1,
+    });
+  }
+  if (!animated || slot.generation === 0) {
+    return <span className="block truncate">{children}</span>;
+  }
+  return (
+    <span className="codex-step-slot">
+      {slot.exitingText ? (
+        <span
+          key={`exit-${slot.generation}`}
+          aria-hidden="true"
+          data-exiting-label={slot.exitingText}
+          className="codex-step-outgoing"
+        />
+      ) : null}
+      <span key={`enter-${slot.generation}`} className="codex-step-reveal">
+        <span className="codex-step-label">{children}</span>
+      </span>
+    </span>
+  );
+}
+
 export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "thinking" }> }) {
   const ctx = use(TimelineRowCtx);
   const { isCompacting, isPreparingWorktree, liveAnswerPreview, providerStartingLabel } =
@@ -434,12 +484,15 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
   if (isPreparingWorktree || isCompacting) return <WorkLogRow label="" />;
   // A failed group keeps this disclosure while an approval waits, but nothing is thinking then.
   const live = ctx.pendingApprovals.size === 0;
+  const thinkingLabel = providerStartingLabel ?? row.label ?? liveAnswerPreview ?? "Thinking";
   const activity = (
     <LiveActivityRow
-      label={providerStartingLabel ?? row.label ?? liveAnswerPreview ?? "Thinking"}
+      label={thinkingLabel}
       iconName="brain"
       active={live}
       shimmer={live}
+      stepKey={thinkingLabel}
+      stepText={thinkingLabel}
     />
   );
   const { groupId } = row;
@@ -463,6 +516,8 @@ function LiveActivityRow({
   failed = false,
   active = false,
   shimmer = false,
+  stepKey,
+  stepText,
 }: {
   label: ReactNode;
   iconName?: WorkEntryIconName;
@@ -470,6 +525,8 @@ function LiveActivityRow({
   failed?: boolean;
   active?: boolean;
   shimmer?: boolean;
+  stepKey?: string;
+  stepText?: string;
 }) {
   const animated = active && !failed;
   const showShimmer = animated && shimmer;
@@ -485,10 +542,23 @@ function LiveActivityRow({
         failed={failed}
         announceFailure={failed}
         active={animated && !shimmer}
+        iconAnimated={animated}
+        rollAnimated={animated}
+        stepKey={stepKey}
+        stepText={stepText}
       />
       {showShimmer ? (
         <ActivityShimmerOverlay>
-          <LiveActivityContent label={label} iconName={iconName} toolIcon={toolIcon} highlighted />
+          <LiveActivityContent
+            label={label}
+            iconName={iconName}
+            toolIcon={toolIcon}
+            highlighted
+            iconAnimated={animated}
+            rollAnimated={animated}
+            stepKey={stepKey}
+            stepText={stepText}
+          />
         </ActivityShimmerOverlay>
       ) : null}
     </div>
@@ -503,6 +573,10 @@ function LiveActivityContent({
   announceFailure = false,
   active = false,
   highlighted = false,
+  iconAnimated = false,
+  rollAnimated = false,
+  stepKey,
+  stepText,
 }: {
   label: ReactNode;
   iconName: WorkEntryIconName | undefined;
@@ -511,6 +585,10 @@ function LiveActivityContent({
   announceFailure?: boolean;
   active?: boolean;
   highlighted?: boolean;
+  iconAnimated?: boolean;
+  rollAnimated?: boolean;
+  stepKey?: string | undefined;
+  stepText?: string | undefined;
 }) {
   const showTrailingFailureMark =
     failed && iconName !== undefined && !toolIconAcceptsTint(toolIcon);
@@ -536,6 +614,7 @@ function LiveActivityContent({
               fallbackName={iconName}
               className="block size-4 shrink-0 stroke-2"
               muted={!highlighted}
+              animated={iconAnimated}
             />
           </span>
         ) : null
@@ -548,7 +627,17 @@ function LiveActivityContent({
             active && "live-tool-shine",
           )}
         >
-          {label}
+          {stepKey ? (
+            <StepRollSlot
+              stepKey={stepKey}
+              stepText={stepText ?? ""}
+              animated={Boolean(rollAnimated && stepKey)}
+            >
+              {label}
+            </StepRollSlot>
+          ) : (
+            label
+          )}
         </span>
       }
       trailing={
@@ -581,6 +670,23 @@ export function LiveWorkEntryTimelineRow({
       ? liveThoughtLine((row.thought.detail ?? "").slice(0, THOUGHT_PREVIEW_SOURCE_MAX_LENGTH))
       : "";
   const thoughtIsStatus = thoughtLine !== "" && row.entry === row.thought;
+  const reasoningHeadline =
+    row.entry.itemType === "reasoning"
+      ? liveThoughtLine((row.entry.detail ?? label).slice(0, THOUGHT_PREVIEW_SOURCE_MAX_LENGTH)) ||
+        label
+      : "";
+  const stepText = thoughtIsStatus
+    ? row.active
+      ? "Thinking"
+      : "Thought"
+    : row.entry.itemType === "reasoning"
+      ? reasoningHeadline
+      : (threadLabel?.text ?? label);
+  const stepKey = thoughtIsStatus
+    ? `status:${stepText}`
+    : row.entry.itemType === "reasoning"
+      ? `reasoning:${row.entry.id}:${stepText}`
+      : `${row.entry.id}:${stepText}`;
 
   return (
     <button
@@ -606,11 +712,15 @@ export function LiveWorkEntryTimelineRow({
                 fallbackName="brain"
                 className="block size-4 shrink-0 stroke-2"
                 muted
+                animated={false}
               />
             </span>
           }
           label={
-            <span className="line-clamp-4">
+            <span
+              key={thoughtLine}
+              className={cn("line-clamp-4", row.active && !failed && "codex-thought-enter")}
+            >
               <ChatMarkdown
                 inline
                 text={thoughtLine}
@@ -653,6 +763,9 @@ export function LiveWorkEntryTimelineRow({
         toolIcon={row.entry.toolIcon ?? row.entry.toolSource?.icon}
         failed={failed}
         active={row.active}
+        shimmer={row.active}
+        stepKey={stepKey}
+        stepText={stepText}
       />
     </button>
   );

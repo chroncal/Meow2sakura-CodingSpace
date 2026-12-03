@@ -549,12 +549,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 }
 
 @keyframes live-tool-shine {
-  from {
+  0% {
     background-position:
       -4.5rem 0,
       0 0;
   }
-  to {
+  32%,
+  100% {
     background-position:
       calc(100% + 4.5rem) 0,
       0 0;
@@ -572,7 +573,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
       100% 100%;
     background-repeat: no-repeat;
     background-clip: text;
-    animation: live-tool-shine 2.2s steps(30) infinite;
+    animation: live-tool-shine 4.2s linear infinite;
     animation-play-state: var(--visible-animation-state, paused);
   }
 }
@@ -584,19 +585,21 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 }
 
 @keyframes live-activity-focus {
-  from {
+  0% {
     transform: translateX(0);
   }
-  to {
+  32%,
+  100% {
     transform: translateX(100%);
   }
 }
 
 @keyframes live-activity-focus-counter {
-  from {
+  0% {
     transform: translateX(0);
   }
-  to {
+  32%,
+  100% {
     transform: translateX(-100%);
   }
 }
@@ -631,7 +634,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     transparent 100%
   );
   mask-repeat: no-repeat;
-  animation: live-activity-focus 2.2s steps(30) infinite;
+  animation: live-activity-focus 4.2s linear infinite;
   animation-play-state: var(--visible-animation-state, paused);
   will-change: var(--visible-animation-will-change, auto);
 
@@ -644,7 +647,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
 @utility live-activity-focus-counter {
   width: 100%;
-  animation: live-activity-focus-counter 2.2s steps(30) infinite;
+  animation: live-activity-focus-counter 4.2s linear infinite;
   animation-play-state: var(--visible-animation-state, paused);
   will-change: var(--visible-animation-will-change, auto);
 
@@ -657,6 +660,377 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 @utility live-activity-focus-aligned {
   width: calc(100% - var(--live-activity-focus-width) - var(--live-activity-focus-width));
   margin-left: var(--live-activity-focus-width);
+}
+
+[data-timeline-row-kind="working"] .live-activity-focus-aligned {
+  opacity: 0.78;
+}
+
+/* Genuine OpenAI Codex sprite-strip activity animations & horizontal label handoff */
+@keyframes codex-sprite-across {
+  to {
+    transform: translate(-100%);
+  }
+}
+
+@keyframes codex-reading-turn {
+  0%,
+  100% {
+    transform: translate(-18.8889%);
+  }
+  6.08866% {
+    transform: translate(-20%);
+  }
+  11.5706% {
+    transform: translate(-21.1111%);
+  }
+  16.3386% {
+    transform: translate(-22.2222%);
+  }
+  19.8114% {
+    transform: translate(-23.3333%);
+  }
+  23.6224% {
+    transform: translate(-24.4444%);
+  }
+  29.3289% {
+    transform: translate(-25.5556%);
+  }
+  35.2272% {
+    transform: translate(-26.6667%);
+  }
+  40.4347% {
+    transform: translate(-27.7778%);
+  }
+  43.8057% {
+    transform: translate(-28.8889%);
+  }
+  47.1533% {
+    transform: translate(-30%);
+  }
+  50.5095% {
+    transform: translate(-31.1111%);
+  }
+  53.7779% {
+    transform: translate(-32.2222%);
+  }
+  56.9688% {
+    transform: translate(-33.3333%);
+  }
+  60.249% {
+    transform: translate(-34.4444%);
+  }
+  63.1912% {
+    transform: translate(-35.5556%);
+  }
+  66.184% {
+    transform: translate(-36.6667%);
+  }
+  69.1816% {
+    transform: translate(-37.7778%);
+  }
+  72.2419% {
+    transform: translate(-38.8889%);
+  }
+  75.3325% {
+    transform: translate(-40%);
+  }
+  78.5519% {
+    transform: translate(-41.1111%);
+  }
+  82.1871% {
+    transform: translate(-42.2222%);
+  }
+  85.9013% {
+    transform: translate(-43.3333%);
+  }
+  89.6785% {
+    transform: translate(-44.4444%);
+  }
+  93.7312% {
+    transform: translate(-45.5556%);
+  }
+}
+
+@keyframes codex-hold-code-thinking {
+  0% {
+    animation-timing-function: steps(2, end);
+    transform: translate(0%);
+  }
+  2% {
+    transform: translate(-2%);
+  }
+  4% {
+    transform: translate(-4%);
+  }
+  8% {
+    transform: translate(-8%);
+  }
+  12% {
+    transform: translate(-12%);
+  }
+  16% {
+    transform: translate(-16%);
+  }
+  28% {
+    animation-timing-function: steps(11, end);
+    transform: translate(-28%);
+  }
+  39% {
+    transform: translate(-39%);
+  }
+  43% {
+    animation-timing-function: steps(10, end);
+    transform: translate(-43%);
+  }
+  53% {
+    transform: translate(-53%);
+  }
+  58% {
+    animation-timing-function: steps(10, end);
+    transform: translate(-58%);
+  }
+  68% {
+    transform: translate(-68%);
+  }
+  100% {
+    transform: translate(0%);
+  }
+}
+
+@keyframes codex-hold-computer {
+  0% {
+    animation-timing-function: steps(43, end);
+    transform: translate(0%);
+  }
+  23.8889% {
+    transform: translate(-47.7778%);
+  }
+  26.6667% {
+    animation-timing-function: steps(40, end);
+    transform: translate(-53.3333%);
+  }
+  48.8889% {
+    transform: translate(-97.7778%);
+  }
+  50% {
+    transform: translateY(-50%);
+  }
+  52.7778% {
+    animation-timing-function: steps(77, end);
+    transform: translate(-5.55556%, -50%);
+  }
+  95.5556% {
+    transform: translate(-91.1111%, -50%);
+  }
+  100% {
+    transform: translate(0%);
+  }
+}
+
+.codex-sprite-icon {
+  vertical-align: middle;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  position: relative;
+}
+
+.codex-sprite-viewport {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+}
+
+.codex-sprite-rows {
+  width: 100%;
+  height: calc(100% * var(--rows, 1));
+  display: block;
+}
+
+.codex-sprite-frames {
+  width: calc(100% * var(--columns, 1));
+  height: 100%;
+  animation: codex-sprite-across var(--row-duration, 1s) steps(var(--columns, 1), end) infinite;
+  animation-play-state: var(--visible-animation-state, running);
+  background-color: currentColor;
+  display: block;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.codex-sprite-reading {
+  --columns: 90;
+  --rows: 1;
+  --row-duration: 0.6s;
+}
+
+.codex-sprite-reading .codex-sprite-frames {
+  -webkit-mask-image: url("./assets/codex-activity/reading.webp");
+  mask-image: url("./assets/codex-activity/reading.webp");
+  animation-name: codex-reading-turn;
+  animation-timing-function: step-end;
+  animation-delay: -243ms;
+}
+
+.codex-sprite-code-searching {
+  --columns: 120;
+  --rows: 1;
+  --row-duration: 1.2s;
+  --loop-duration: 1.2s;
+}
+
+.codex-sprite-code-searching .codex-sprite-frames {
+  -webkit-mask-image: url("./assets/codex-activity/code-searching.webp");
+  mask-image: url("./assets/codex-activity/code-searching.webp");
+}
+
+.codex-sprite-code-thinking {
+  --columns: 100;
+  --rows: 1;
+  --row-duration: 1.66667s;
+  --loop-duration: 1.66667s;
+}
+
+.codex-sprite-code-thinking .codex-sprite-frames {
+  -webkit-mask-image: url("./assets/codex-activity/code-thinking.webp");
+  mask-image: url("./assets/codex-activity/code-thinking.webp");
+  animation-name: codex-hold-code-thinking;
+  animation-duration: var(--loop-duration);
+  animation-timing-function: step-end;
+}
+
+.codex-sprite-web-search {
+  --columns: 100;
+  --rows: 1;
+  --row-duration: 1.66667s;
+  --loop-duration: 1.66667s;
+}
+
+.codex-sprite-web-search .codex-sprite-frames {
+  -webkit-mask-image: url("./assets/codex-activity/web-search.webp");
+  mask-image: url("./assets/codex-activity/web-search.webp");
+}
+
+.codex-sprite-computer {
+  --columns: 90;
+  --rows: 2;
+  --row-duration: 1.5s;
+  --loop-duration: 3s;
+}
+
+.codex-sprite-computer .codex-sprite-frames {
+  -webkit-mask-image: url("./assets/codex-activity/computer.webp");
+  mask-image: url("./assets/codex-activity/computer.webp");
+  animation-name: codex-hold-computer;
+  animation-duration: var(--loop-duration);
+  animation-timing-function: step-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-sprite-frames {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes codex-release-label {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes codex-receive-label {
+  0% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes codex-reveal-label {
+  0% {
+    transform: translateX(var(--handoff-offset));
+  }
+  74%,
+  100% {
+    transform: translate(0);
+  }
+}
+
+.codex-step-slot {
+  vertical-align: top;
+  min-width: 0;
+  max-width: 100%;
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.codex-step-outgoing,
+.codex-step-reveal {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.codex-step-outgoing {
+  pointer-events: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  animation: codex-release-label 180ms ease-out both;
+
+  &::before {
+    content: attr(data-exiting-label);
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.codex-step-reveal {
+  display: grid;
+  --handoff-offset: -108%;
+  margin-right: -1em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1em), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 1em), transparent);
+  animation:
+    codex-reveal-label 720ms linear both,
+    codex-receive-label 180ms ease-out both;
+}
+
+.codex-step-label {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  --handoff-offset: 108%;
+  padding-right: 1em;
+  animation: codex-reveal-label 720ms linear both;
+}
+
+.codex-thought-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: codex-receive-label 180ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-step-outgoing {
+    visibility: hidden;
+    animation-duration: 0s;
+  }
+
+  .codex-step-reveal,
+  .codex-step-label {
+    animation-duration: 0s;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 @property --assistant-citation-highlight-opacity {

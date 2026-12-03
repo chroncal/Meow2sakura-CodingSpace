@@ -21,7 +21,7 @@ export function toolGroupSummaryIconName(
     case "unwatch-pr":
       return "pull-request";
     case "read":
-      return "eye";
+      return "book-open";
     case "edit":
       return "square-pen";
     case "command":
