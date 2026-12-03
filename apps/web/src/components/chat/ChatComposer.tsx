@@ -360,6 +360,7 @@ export interface ChatComposerProps {
   supportsQuestionAttachments: boolean;
   maxFileAttachmentBytes: number | null;
   routeKind: "server" | "draft";
+  isDraftHero?: boolean;
   routeThreadRef: ScopedThreadRef;
   draftId: DraftId | null;
   multipleModelSelections: ReadonlyArray<ModelSelection> | null;
@@ -496,6 +497,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     supportsQuestionAttachments,
     maxFileAttachmentBytes,
     routeKind,
+    isDraftHero,
     routeThreadRef,
     draftId,
     multipleModelSelections,
@@ -3440,13 +3442,15 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         >
           <MonochromeComposerBorderOverlay
             active={
-              !(
-                routeKind === "draft" &&
-                activeThreadRuns.length === 0 &&
-                phase !== "running" &&
-                phase !== "connecting" &&
-                !isSendBusy
-              )
+              isDraftHero !== undefined
+                ? !isDraftHero
+                : !(
+                    routeKind === "draft" &&
+                    activeThreadRuns.length === 0 &&
+                    phase !== "running" &&
+                    phase !== "connecting" &&
+                    !isSendBusy
+                  )
             }
           />
           <div
